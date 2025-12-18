@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTPMNM Fullstack - MSSV: DH52201115</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: white; padding: 30px; border-radius: 15px; margin-bottom: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .mssv-badge { background: #4CAF50; color: white; padding: 15px 30px; border-radius: 50px; font-size: 1.5em; font-weight: bold; display: inline-block; margin: 15px 0; }
+        .content { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .box { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .api-box { grid-column: span 2; }
+        .student-list { list-style: none; }
+        .student-item { padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+        .student-item:last-child { border-bottom: none; }
+        .status { padding: 12px; border-radius: 8px; margin: 10px 0; font-weight: bold; }
+        .success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .loading { background: #fff3cd; color: #856404; border: 2px solid #ffeaa7; }
+        .tech-badge { display: inline-block; background: #e9ecef; padding: 6px 12px; border-radius: 20px; margin: 5px; font-size: 0.9em; }
+        footer { margin-top: 30px; text-align: center; color: white; }
+        @media (max-width: 768px) { .content { grid-template-columns: 1fr; } .api-box { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 PTPMNM Fullstack Project</h1>
+            <p>Node.js Backend + Frontend + Database Demo</p>
+            <div class="mssv-badge">MSSV: DH52201115</div>
+            <p>Deploy tự động với GitHub Actions + Render</p>
+        </div>
+
+        <div class="content">
+            <div class="box">
+                <h3>📋 Project Info</h3>
+                <p><strong>Môn học:</strong> PTPMNM</p>
+                <p><strong>Student:</strong> DH52201115</p>
+                <p><strong>Backend:</strong> Node.js + Express</p>
+                <p><strong>Database:</strong> JSON (simulated)</p>
+                <p><strong>Deploy:</strong> Render (Full Cloud)</p>
+                <p><strong>CI/CD:</strong> GitHub Actions</p>
+            </div>
+
+            <div class="box">
+                <h3>🔧 Tech Stack</h3>
+                <div>
+                    <span class="tech-badge">Node.js</span>
+                    <span class="tech-badge">Express</span>
+                    <span class="tech-badge">JavaScript</span>
+                    <span class="tech-badge">HTML5</span>
+                    <span class="tech-badge">CSS3</span>
+                    <span class="tech-badge">GitHub Actions</span>
+                    <span class="tech-badge">Render</span>
+                    <span class="tech-badge">CI/CD</span>
+                </div>
+                <h3 style="margin-top: 20px;">📊 API Endpoints</h3>
+                <ul>
+                    <li><code>GET /api/mssv</code> - Student info</li>
+                    <li><code>GET /api/students</code> - All students</li>
+                    <li><code>GET /api/students/DH52201115</code> - My info</li>
+                    <li><code>GET /api/health</code> - Health check</li>
+                </ul>
+            </div>
+
+            <div class="box api-box">
+                <h3>📡 API Connection Test</h3>
+                <div class="status loading" id="apiStatus">
+                    🔄 Đang kết nối với backend API...
+                </div>
+                <div id="apiData" style="margin-top: 15px;"></div>
+                <button onclick="fetchData()" style="margin-top: 15px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                    🔄 Refresh Data
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2024 - Bài tập PTPMNM Fullstack | Deploy tự động khi push code</p>
+            <p>Backend URL: <span id="backendUrl">Loading...</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Backend URL (sẽ thay bằng URL thật khi deploy)
+        const backendUrl = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3000' 
+            : 'https://ptpmnm-fullstack.onrender.com';
+
+        document.getElementById('backendUrl').textContent = backendUrl;
+
+        function fetchData() {
+            const statusEl = document.getElementById('apiStatus');
+            const dataEl = document.getElementById('apiData');
+            
+            statusEl.className = 'status loading';
+            statusEl.innerHTML = '🔄 Đang kết nối với backend...';
+            dataEl.innerHTML = '';
+
+            fetch(`${backendUrl}/api/mssv`)
+                .then(response => {
+                    if (!response.ok) throw new Error('API not responding');
+                    return response.json();
+                })
+                .then(data => {
+                    statusEl.className = 'status success';
+                    statusEl.innerHTML = '✅ Kết nối backend thành công!';
+                    
+                    dataEl.innerHTML = `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 10px;">
+                            <h4>📊 Student Data from API:</h4>
+                            <pre style="background: white; padding: 10px; border-radius: 5px; overflow: auto;">${JSON.stringify(data, null, 2)}</pre>
+                            <p><strong>Backend Time:</strong> ${new Date(data.timestamp).toLocaleString('vi-VN')}</p>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    statusEl.className = 'status';
+                    statusEl.innerHTML = `❌ Lỗi kết nối: ${error.message}`;
+                    statusEl.style.background = '#f8d7da';
+                    statusEl.style.color = '#721c24';
+                    statusEl.style.border = '2px solid #f5c6cb';
+                    
+                    dataEl.innerHTML = `
+                        <p style="color: #856404; margin-top: 10px;">
+                            Backend có thể chưa được deploy hoặc đang khởi động.<br>
+                            Render free tier có thể mất 30-60 giây để "wake up".
+                        </p>
+                    `;
+                });
+        }
+
+        // Tự động fetch khi trang load
+        document.addEventListener('DOMContentLoaded', fetchData);
+    </script>
+</body>
+</html>
